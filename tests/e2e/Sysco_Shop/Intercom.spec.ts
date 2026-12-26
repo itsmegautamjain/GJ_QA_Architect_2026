@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../fixtures/syscoFixture';
 
 test.describe('Intercom Test Suite', async () => {
 
@@ -10,10 +10,9 @@ test.describe('Intercom Test Suite', async () => {
         await page.frameLocator(`[title="Intercom live chat banner"]`).getByRole('link', { name: 'shop.sysco.ca opens in new tab' }).click();
     });
 
-    test('Open Intercom', async ({ page }) => {
-        const intercomBannerFrame = page.locator('[title="Intercom live chat banner"]');
+    test('Open Intercom', async ({ page, syscoLoginPageUnauthenticated }) => {
         const shopCaPromise = page.waitForEvent('popup');
-        await intercomBannerFrame.contentFrame().getByRole('link', { name: 'shop.sysco.ca' }).click();
+        syscoLoginPageUnauthenticated.openshopCAlinkPopup();
         const shopCA = await shopCaPromise;
         await shopCA.getByRole('button', { name: 'Sounds Good!' }).click();
         await expect(shopCA).toHaveURL('http://shop.sysco.ca/auth/login');
