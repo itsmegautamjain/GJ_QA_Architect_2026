@@ -1,1 +1,1 @@
-# AITesterBlueprint5x
+# My Journey to become QA Architect
