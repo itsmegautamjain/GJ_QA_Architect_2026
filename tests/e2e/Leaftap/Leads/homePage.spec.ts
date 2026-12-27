@@ -1,4 +1,4 @@
-import { test } from '../../../../fixtures/stateFixtures';
+import { test } from '../../../../fixtures/leafTapFixture';
 import { expect } from '@playwright/test';
 
 test.describe('Leaftap Home Page Test Suite - Leads context', async () => {
@@ -6,9 +6,12 @@ test.describe('Leaftap Home Page Test Suite - Leads context', async () => {
     test.use({ storageState: 'playwright/.auth/LeafTapUser.json' });
 
     test.beforeEach('Login to Leaftap application', async ({ LeafTapAuthUserPage }, testinfo) => {
-        // const appConfig = testinfo.project.use as any;
-        // await LeafTapAuthUserPage.goto(appConfig.BaseURL);
-        await LeafTapAuthUserPage.goto('https://leaftaps.com/opentaps');
+        if (process.env.USE_CUSTOM_CONFIG?.toUpperCase() === 'FALSE') {
+            await LeafTapAuthUserPage.goto('/');
+        } else {
+            const appConfig = testinfo.project.use as any;
+            await LeafTapAuthUserPage.goto(appConfig.BaseURL);
+        }
         await expect(LeafTapAuthUserPage.locator('.crmsfa')).toBeVisible();
         await LeafTapAuthUserPage.locator('.crmsfa').click();
         await expect(LeafTapAuthUserPage.getByRole('link', { name: 'My Home' })).toBeVisible();
@@ -114,7 +117,7 @@ test.describe('Leaftap Home Page Test Suite - Leads context', async () => {
     test('Verify clicking on Create Lead link from Shortcuts navigates to Leads tab', async ({ page }) => {
         await expect(page.locator('#left-content-column').getByRole('link', { name: 'Create Lead' })).toBeVisible();
         await page.locator('#left-content-column').getByRole('link', { name: 'Create Lead' }).click();
-        const selectedTab = page.locator('li', { has : page.getByRole('link', { name: 'Leads', exact: true }) });
+        const selectedTab = page.locator('li', { has: page.getByRole('link', { name: 'Leads', exact: true }) });
         await expect(selectedTab).toHaveClass(/sectionTabButtonSelected/);
     });
 });

@@ -27,7 +27,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: 'https://shop.sysco.com',
+    baseURL: process.env.ROOT_CONFIG_BASE_URL,
     permissions: [],
     headless: false,
     viewport: null,  // Disables the default fixed viewport

@@ -1,5 +1,5 @@
 import { BasePage } from './basePage';
-import { Page, Locator } from '@playwright/test';
+import { Page, expect, Locator } from '@playwright/test';
 
 export class LoginPage extends BasePage {
     readonly userName: Locator;
@@ -14,6 +14,8 @@ export class LoginPage extends BasePage {
     readonly searchAccount: Locator;
     readonly selectAccount: Locator;
     readonly intercomBannerFrame: Locator;
+    readonly doNotShowMeAgainPopUp: Locator;
+    readonly exceptionManagementLink: Locator;
 
     constructor(page: Page) {
         super(page);
@@ -30,6 +32,8 @@ export class LoginPage extends BasePage {
         this.searchAccount = page.getByPlaceholder('Search accounts...');
         this.selectAccount = page.getByRole('button', { name: '056-149561' });
         this.intercomBannerFrame = page.locator('[title="Intercom live chat banner"]');
+        this.doNotShowMeAgainPopUp = page.getByRole('button', { name: 'Don’t show me this again' });
+        this.exceptionManagementLink = page.getByRole('link', { name: 'Exception Management' });
     }
 
     async enterUserName(userName: string): Promise<void> {
@@ -67,5 +71,12 @@ export class LoginPage extends BasePage {
     }
     async openshopCAlinkPopup(): Promise<void> {
         await this.intercomBannerFrame.contentFrame().getByRole('link', { name: 'shop.sysco.ca' }).click();
+    }
+    async verifySyscoLoginSuccessful(): Promise<void> {
+        await expect(this.doNotShowMeAgainPopUp.or(this.exceptionManagementLink)).toBeVisible();
+        if (await this.doNotShowMeAgainPopUp.isVisible()) {
+            await this.doNotShowMeAgainPopUp.click();
+        }
+        await expect(this.exceptionManagementLink).toBeVisible();
     }
 }

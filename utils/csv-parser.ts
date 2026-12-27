@@ -7,7 +7,7 @@ type ProductNavigationData = {
     product: string;
 }
 
-export async function parseCSV(filePath: string) {
+export function parseCSV(filePath: string): ProductNavigationData[] {
     return parse<ProductNavigationData>(fs.readFileSync(filePath), {
         columns: true,
         skip_empty_lines: true,

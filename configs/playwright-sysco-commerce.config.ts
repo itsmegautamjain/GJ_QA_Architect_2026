@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
 import baseConfig from '../playwright.config';
 import { AppFixtures } from '../fixtures/configFixtures';
 
@@ -8,7 +8,7 @@ export default defineConfig<AppFixtures>({
     use: {
         ...baseConfig.use,
         Env: 'prod',
-        BaseURL: `https://shop.sysco.com`,
+        BaseURL: process.env.SYSCO_URL,
         AppName: `Sysco`,
     },
     projects: [

@@ -1,62 +1,38 @@
-import { test, expect } from '@playwright/test';
+import { test } from '../../../../fixtures/syscoFixture';
 import products from '../../../../data/product-navigation/product-navigation.json';
 
-test.describe('Product Navigation Test Suite - via json file', async () => {
+type Subcategory = typeof products.subProduceCategory.subcategory1;
 
-    test.use({ storageState: 'playwright/.auth/SyscoUser.json' });
+test.describe('Product Navigation Test Suite - via JSON file', () => {
+    test.beforeEach('Login to Sysco application', async ({ syscoLoginPageAuthenticated }) => {
+        // Resolving this fixture performs the login and session verification.
+    });
 
-    test.beforeEach('Login to Sysco application', async ({ page }) => {
-        await page.goto('https://shop.sysco.com');
-        await page.getByRole('button', { name: 'Select Customer' }).click();
-        await page.getByText('Select a Site').click();
-        await page.getByPlaceholder('Search sites...').fill('056');
-        await page.getByRole('option', { name: '056 - Sysco Boston' }).click();
-        await page.getByPlaceholder('Search accounts...').fill('149561');
-        await page.getByRole('button', { name: '056-149561' }).click();
-        const popUp = page.getByRole('button', { name: 'Don’t show me this again' });
-        const exceptionManagementLink = page.getByRole('link', { name: 'Exception Management' });
-        await expect(popUp.or(exceptionManagementLink)).toBeVisible();
-        if (await popUp.isVisible()) {
-            await popUp.click();
+    function addSubcategoryTests(subCategory: Subcategory): void {
+        if (subCategory.product.length === 0) {
+            return;
         }
-        await expect(exceptionManagementLink).toBeVisible();
-    });
 
-    test('Navigate to a product via navigation menu - via json', async ({ page }) => {
-        let productCategory = products.produceCategory;
-        let productSemiCategory = products.subProduceCategory.subcategory1.name;
-        const productToNavigate = products.subProduceCategory.subcategory1.product[0];
-        productCategory = productCategory.toLowerCase().replace(/[^a-zA-Z0-9]+/g, '');
-        productSemiCategory = productSemiCategory.toLowerCase().replace(/[^a-zA-Z0-9]+/g, '');
-        const newProductToNavigate = productToNavigate.toLowerCase().replace(/[^a-zA-Z0-9]+/g, '');
-        await expect(page.getByTestId('nav-products-trigger')).toBeEnabled();
-        await page.getByTestId('nav-products-trigger').click();
-        await expect(page.getByTestId(`nav-list-item-syy_cust_tax_${productCategory}`)).toBeVisible();
-        await page.getByTestId(`nav-list-item-syy_cust_tax_${productCategory}`).hover();
-        await expect(page.getByTestId(`nav-list-item-syy_cust_tax_${productSemiCategory}`)).toBeVisible();
-        await page.getByTestId(`nav-list-item-syy_cust_tax_${productSemiCategory}`).hover();
-        await expect(page.getByTestId(`nav-list-item-syy_cust_tax_${newProductToNavigate}`)).toBeVisible();
-        await page.getByTestId(`nav-list-item-syy_cust_tax_${newProductToNavigate}`).click();
-        await expect(page.getByRole('heading', { name: `${productToNavigate}` })).toBeVisible();
-    });
-
-    for (const prod of products.subProduceCategory.subcategory1.product) {
-        test(`Navigate to a product via navigation menu - via json for ${prod}`, async ({ page }) => {
-            let productCategory = products.produceCategory;
-            let productSemiCategory = products.subProduceCategory.subcategory1.name;
-            const productToNavigate = prod;
-            productCategory = productCategory.toLowerCase().replace(/[^a-zA-Z0-9]+/g, '');
-            productSemiCategory = productSemiCategory.toLowerCase().replace(/[^a-zA-Z0-9]+/g, '');
-            const newProductToNavigate = productToNavigate.toLowerCase().replace(/[^a-zA-Z0-9]+/g, '');
-            await expect(page.getByTestId('nav-products-trigger')).toBeEnabled();
-            await page.getByTestId('nav-products-trigger').click();
-            await expect(page.getByTestId(`nav-list-item-syy_cust_tax_${productCategory}`)).toBeVisible();
-            await page.getByTestId(`nav-list-item-syy_cust_tax_${productCategory}`).hover();
-            await expect(page.getByTestId(`nav-list-item-syy_cust_tax_${productSemiCategory}`)).toBeVisible();
-            await page.getByTestId(`nav-list-item-syy_cust_tax_${productSemiCategory}`).hover();
-            await expect(page.getByTestId(`nav-list-item-syy_cust_tax_${newProductToNavigate}`)).toBeVisible();
-            await page.getByTestId(`nav-list-item-syy_cust_tax_${newProductToNavigate}`).click();
-            await expect(page.getByRole('heading', { name: `${productToNavigate}` })).toBeVisible();
+        test.describe(subCategory.name, () => {
+            for (const product of subCategory.product) {
+                test(`Navigate to ${product}`, async ({ syscoNavigationHomePage: page }) => {
+                    await page.verifyProductsNavigationEnabled();
+                    await page.clickProductsNavigation();
+                    await page.verifyNavigationItemVisible(products.produceCategory);
+                    await page.hoverNavigationItem(products.produceCategory);
+                    await page.verifyNavigationItemVisible(subCategory.name);
+                    await page.hoverNavigationItem(subCategory.name);
+                    await page.verifyNavigationItemVisible(product);
+                    await page.clickNavigationItem(product);
+                    await page.verifyProductHeadingVisible(product);
+                });
+            }
         });
     }
-}); 
+
+    addSubcategoryTests(products.subProduceCategory.subcategory1);
+    addSubcategoryTests(products.subProduceCategory.subcategory2);
+    addSubcategoryTests(products.subProduceCategory.subcategory3);
+    addSubcategoryTests(products.subProduceCategory.subcategory4);
+    addSubcategoryTests(products.subProduceCategory.subcategory5);
+});

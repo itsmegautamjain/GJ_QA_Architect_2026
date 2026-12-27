@@ -1,4 +1,4 @@
-import {defineConfig, devices} from '@playwright/test';
+import {defineConfig} from '@playwright/test';
 import baseConfig from '../playwright.config';
 import {AppFixtures} from '../fixtures/configFixtures';
 
@@ -9,7 +9,7 @@ export default defineConfig<AppFixtures>({
     use: {
         ...baseConfig.use,
         Env: 'prod',
-        BaseURL: `https://leaftaps.com/opentaps`,
+        BaseURL: process.env.LEAFTAP_URL,
         AppName: `LeafTap`,
     },
     projects: [
