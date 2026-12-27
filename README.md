@@ -1,1 +1,1 @@
-# My Journey to become QA Architect
+# My Journey to become a QA Architect
