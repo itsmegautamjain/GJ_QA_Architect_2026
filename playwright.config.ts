@@ -36,6 +36,8 @@ export default defineConfig({
      },
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
 
   /* Configure projects for major browsers */
@@ -43,9 +45,13 @@ export default defineConfig({
     // 1. Setup project runs first
     { 
       name: 'setup', 
-      testMatch: /.*\.setup\.ts/ 
+      testMatch: /.*\.setup\.ts/,
+      teardown: 'teardown'
     },
-
+    {
+      name: 'teardown',
+      testMatch: /.*\.teardown\.ts/
+    },
     {
       name: 'chromium',
       // use: { ...devices['Desktop Chrome'] },

@@ -19,7 +19,6 @@ export class LoginPage extends BasePage {
 
     constructor(page: Page) {
         super(page);
-        this.page = page;
         this.userName = page.getByRole('textbox', { name: 'Email or Username*' });
         this.button_Next = page.getByRole('button', { name: 'Next' });
         this.userEmail = page.getByPlaceholder('Email, phone, or Skype');
